@@ -152,7 +152,7 @@ describe('normalizeCodexLaunchArgs', () => {
 
   it('does not forward notify-temp flags/selectors to leader codex args', () => {
     const parsed = resolveNotifyTempContract(
-      ['--notify-temp', '--discord', '--custom', 'openclaw:ops', '--custom=my-hook', '--model', 'gpt-5'],
+      ['--notify-temp', '--discord', '--custom', 'ops', '--custom=my-hook', '--model', 'gpt-5'],
       {},
     );
     assert.deepEqual(normalizeCodexLaunchArgs(parsed.passthroughArgs), ['--model', 'gpt-5']);
@@ -178,10 +178,10 @@ describe('resolveNotifyTempContract', () => {
 
   it('supports repeated --custom forms and canonicalizes selectors', () => {
     const parsed = resolveNotifyTempContract(
-      ['--custom', 'OpenClaw:Ops', '--custom=my-hook', '--custom=', '--custom'],
+      ['--custom', 'Ops', '--custom=my-hook', '--custom=', '--custom'],
       {},
     );
-    assert.deepEqual(parsed.contract.canonicalSelectors, ['openclaw:ops', 'custom:my-hook']);
+    assert.deepEqual(parsed.contract.canonicalSelectors, ['custom:ops', 'custom:my-hook']);
     assert.equal(parsed.contract.warnings.length >= 1, true);
   });
 

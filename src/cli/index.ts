@@ -118,7 +118,7 @@ Options:
   --slack        Select Slack provider for temporary notification mode
   --telegram     Select Telegram provider for temporary notification mode
   --custom <name>
-                Select custom/OpenClaw gateway name for temporary notification mode
+                Select custom gateway name for temporary notification mode
   -w, --worktree[=<name>]
                 Launch Codex in a git worktree (detached when no name is given)
   --force       Force reinstall (overwrite existing files)

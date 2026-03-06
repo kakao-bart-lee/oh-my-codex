@@ -19,11 +19,6 @@ export interface ParseNotifyTempContractResult {
 function normalizeCustomSelector(raw: string): string | null {
   const normalized = raw.trim().toLowerCase();
   if (!normalized) return null;
-  if (normalized.startsWith('openclaw:')) {
-    const gateway = normalized.slice('openclaw:'.length).trim();
-    if (!gateway) return null;
-    return `openclaw:${gateway}`;
-  }
   return `custom:${normalized}`;
 }
 
@@ -145,12 +140,6 @@ export function readNotifyTempContractFromEnv(
   }
 }
 
-export function isOpenClawSelectedInTempContract(contract: NotifyTempContract | null): boolean {
-  if (!contract?.active) return false;
-  return contract.canonicalSelectors.some((selector) =>
-    selector.startsWith('openclaw:') || selector.startsWith('custom:'));
-}
-
 export function getTempBuiltinSelectors(contract: NotifyTempContract | null): Set<string> {
   if (!contract?.active) return new Set<string>();
   return new Set(
@@ -159,19 +148,3 @@ export function getTempBuiltinSelectors(contract: NotifyTempContract | null): Se
   );
 }
 
-export function getSelectedOpenClawGatewayNames(contract: NotifyTempContract | null): Set<string> {
-  if (!contract?.active) return new Set<string>();
-  const names: string[] = [];
-  for (const selector of contract.canonicalSelectors) {
-    if (selector.startsWith('openclaw:')) {
-      const name = selector.slice('openclaw:'.length).trim().toLowerCase();
-      if (name) names.push(name);
-      continue;
-    }
-    if (selector.startsWith('custom:')) {
-      const name = selector.slice('custom:'.length).trim().toLowerCase();
-      if (name) names.push(name);
-    }
-  }
-  return new Set(names);
-}
