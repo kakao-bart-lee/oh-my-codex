@@ -31,7 +31,6 @@ describe('omx setup skills overwrite behavior', () => {
       assert.equal(installed.has('configure-discord'), false);
       assert.equal(installed.has('configure-telegram'), false);
       assert.equal(installed.has('configure-slack'), false);
-      assert.equal(installed.has('configure-openclaw'), false);
     } finally {
       process.chdir(previousCwd);
       await rm(wd, { recursive: true, force: true });
@@ -47,7 +46,7 @@ describe('omx setup skills overwrite behavior', () => {
 
       await setup({ scope: 'project' });
 
-      const staleSkills = ['swarm', 'ecomode', 'ultraqa', 'configure-discord', 'configure-telegram', 'configure-slack', 'configure-openclaw'];
+      const staleSkills = ['swarm', 'ecomode', 'ultraqa', 'configure-discord', 'configure-telegram', 'configure-slack'];
       for (const staleSkill of staleSkills) {
         const staleDir = join(wd, '.agents', 'skills', staleSkill);
         await mkdir(staleDir, { recursive: true });

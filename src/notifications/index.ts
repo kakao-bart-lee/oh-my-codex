@@ -128,59 +128,13 @@ import type {
   DispatchResult,
 } from "./types.js";
 import { getNotificationConfig, isEventEnabled, getVerbosity, shouldIncludeTmuxTail, getActiveProfileName } from "./config.js";
-import {
-  getSelectedOpenClawGatewayNames,
-  isOpenClawSelectedInTempContract,
-  readNotifyTempContractFromEnv,
-  type NotifyTempContract,
-} from "./temp-contract.js";
 import { formatNotification } from "./formatter.js";
 import { dispatchNotifications } from "./dispatcher.js";
 import { getCurrentTmuxSession, captureTmuxPane } from "./tmux.js";
 import { basename } from "path";
-import type { OpenClawHookEvent } from "../openclaw/types.js";
 
 // Suppress unused import — used by callers via re-export
 void getActiveProfileName;
-
-/**
- * Map a NotificationEvent to an OpenClawHookEvent.
- * Returns null for events that have no OpenClaw equivalent.
- */
-function toOpenClawEvent(event: NotificationEvent): OpenClawHookEvent | null {
-  switch (event) {
-    case "session-start": return "session-start";
-    case "session-end": return "session-end";
-    case "session-idle": return "session-idle";
-    case "ask-user-question": return "ask-user-question";
-    case "session-stop": return "stop";
-    default: return null;
-  }
-}
-
-export async function shouldDispatchOpenClaw(
-  event: OpenClawHookEvent,
-  tempContract: NotifyTempContract | null,
-  env: NodeJS.ProcessEnv = process.env,
-) : Promise<boolean> {
-  if (env.OMX_OPENCLAW !== "1") return false;
-  if (!tempContract?.active) return true;
-  if (!isOpenClawSelectedInTempContract(tempContract)) return false;
-
-  const selectedGatewayNames = getSelectedOpenClawGatewayNames(tempContract);
-  if (selectedGatewayNames.size === 0) return false;
-
-  try {
-    const { getOpenClawConfig, resolveGateway } = await import("../openclaw/config.js");
-    const config = getOpenClawConfig();
-    if (!config) return false;
-    const resolved = resolveGateway(config, event);
-    if (!resolved) return false;
-    return selectedGatewayNames.has(resolved.gatewayName.toLowerCase());
-  } catch {
-    return false;
-  }
-}
 
 /**
  * High-level notification function for lifecycle events.
@@ -240,32 +194,6 @@ export async function notifyLifecycle(
     payload.message = data.message || formatNotification(payload);
 
     const result = await dispatchNotifications(config, event, payload);
-
-    // Fire-and-forget OpenClaw gateway call
-    const openClawEvent = toOpenClawEvent(event);
-    if (openClawEvent !== null) {
-      const tempContract = readNotifyTempContractFromEnv(process.env);
-      const openClawAllowed = await shouldDispatchOpenClaw(openClawEvent, tempContract, process.env);
-      if (openClawAllowed) {
-        try {
-          const { wakeOpenClaw } = await import("../openclaw/index.js");
-          // Non-blocking: do not await to avoid delaying notification return
-          void wakeOpenClaw(openClawEvent, {
-            sessionId: payload.sessionId,
-            projectPath: payload.projectPath,
-            tmuxSession: payload.tmuxSession,
-            contextSummary: payload.contextSummary,
-            reason: payload.reason,
-            question: payload.question,
-            tmuxTail: payload.tmuxTail,
-            // Reply context env vars are read inside wakeOpenClaw;
-            // callers do not need to pass them explicitly.
-          });
-        } catch {
-          // OpenClaw failures must never affect notification dispatch
-        }
-      }
-    }
 
     if (result.anySuccess && payload.tmuxPaneId) {
       try {

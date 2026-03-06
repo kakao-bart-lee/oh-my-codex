@@ -101,3 +101,20 @@ docs: clarify setup steps for Codex CLI users
 ## Reporting issues
 
 Use the GitHub issue templates for bug reports and feature requests, including reproduction steps and expected behavior.
+
+
+## Upstream Sync (OpenClaw-free fork maintenance)
+
+If you maintain a fork that intentionally excludes OpenClaw integration, use:
+
+```bash
+scripts/sync-upstream-without-openclaw.sh --upstream upstream --base main
+```
+
+Useful flags:
+- `--dry-run` to preview commands
+- `--skip-tests` for faster local sync checks
+- `--strategy merge` to merge instead of rebase
+
+The script runs a post-sync guard scan and fails if blocked OpenClaw patterns reappear.
+

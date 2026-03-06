@@ -23,7 +23,6 @@ import { getHookConfig, mergeHookConfigIntoNotificationConfig } from "./hook-con
 import {
   getTempBuiltinSelectors,
   isNotifyTempEnvActive,
-  isOpenClawSelectedInTempContract,
   readNotifyTempContractFromEnv,
 } from "./temp-contract.js";
 
@@ -322,12 +321,8 @@ function hasCustomTransportAlias(config: FullNotificationConfig): boolean {
 }
 
 function normalizeCustomTransportGate(config: FullNotificationConfig): FullNotificationConfig {
-  if (config.openclaw?.enabled) return config;
   if (!hasCustomTransportAlias(config)) return config;
-  return {
-    ...config,
-    openclaw: { enabled: true },
-  };
+  return config;
 }
 
 function buildTempModeConfigFromContract(): FullNotificationConfig | null {
@@ -349,16 +344,11 @@ function buildTempModeConfigFromContract(): FullNotificationConfig | null {
   if (selectors.has("slack") && envConfig?.slack) {
     config.slack = envConfig.slack;
   }
-  if (isOpenClawSelectedInTempContract(contract)) {
-    config.openclaw = { enabled: true };
-  }
-
   config.enabled = Boolean(
     config.discord?.enabled
     || config["discord-bot"]?.enabled
     || config.telegram?.enabled
-    || config.slack?.enabled
-    || config.openclaw?.enabled,
+    || config.slack?.enabled,
   );
 
   return config;
@@ -503,7 +493,6 @@ export function isEventEnabled(
       config.telegram?.enabled ||
       config.slack?.enabled ||
       config.webhook?.enabled ||
-      config.openclaw?.enabled ||
       hasCustomTransportAlias(config)
     );
   }
@@ -524,7 +513,6 @@ export function isEventEnabled(
     config.telegram?.enabled ||
     config.slack?.enabled ||
     config.webhook?.enabled ||
-    config.openclaw?.enabled ||
     hasCustomTransportAlias(config)
   );
 }

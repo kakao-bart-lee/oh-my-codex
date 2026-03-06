@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-03-06T00:19:14.230Z",
+  "generatedAt": "2026-03-06T08:43:47.848Z",
   "version": "2026.02.28.1",
   "counts": {
-    "skillCount": 38,
+    "skillCount": 37,
     "promptCount": 29,
     "activeSkillCount": 22,
     "activeAgentCount": 18
@@ -279,14 +279,6 @@
       "internalRequired": false
     },
     {
-      "name": "configure-openclaw",
-      "category": "utility",
-      "status": "merged",
-      "canonical": "configure-notifications",
-      "core": false,
-      "internalRequired": false
-    },
-    {
       "name": "ralph-init",
       "category": "utility",
       "status": "merged",
@@ -510,10 +502,6 @@
     },
     {
       "name": "configure-slack",
-      "canonical": "configure-notifications"
-    },
-    {
-      "name": "configure-openclaw",
       "canonical": "configure-notifications"
     },
     {

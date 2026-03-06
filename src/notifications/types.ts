@@ -89,7 +89,7 @@ export interface WebhookNotificationConfig {
   method?: "POST" | "PUT";
 }
 
-/** Generic custom webhook command config (normalized to OpenClaw gateway at runtime) */
+/** Generic custom webhook command config */
 export interface CustomWebhookCommandConfig {
   enabled?: boolean;
   url: string;
@@ -98,7 +98,7 @@ export interface CustomWebhookCommandConfig {
   timeout?: number;
 }
 
-/** Generic custom CLI command config (normalized to OpenClaw gateway at runtime) */
+/** Generic custom CLI command config */
 export interface CustomCliCommandConfig {
   enabled?: boolean;
   command: string;
@@ -142,11 +142,9 @@ export interface FullNotificationConfig {
   slack?: SlackNotificationConfig;
   webhook?: WebhookNotificationConfig;
 
-  /** OpenClaw gateway (enabled flag only — full config lives in openclaw subsystem) */
-  openclaw?: { enabled: boolean };
-  /** Generic custom webhook transport alias (OpenClaw-compatible bridge) */
+  /** Generic custom webhook transport alias */
   custom_webhook_command?: CustomWebhookCommandConfig;
-  /** Generic custom CLI transport alias (OpenClaw-compatible bridge) */
+  /** Generic custom CLI transport alias */
   custom_cli_command?: CustomCliCommandConfig;
 
   /** Per-event configuration */

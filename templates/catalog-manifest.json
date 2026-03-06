@@ -266,14 +266,6 @@
       "internalRequired": false
     },
     {
-      "name": "configure-openclaw",
-      "category": "utility",
-      "status": "merged",
-      "canonical": "configure-notifications",
-      "core": false,
-      "internalRequired": false
-    },
-    {
       "name": "ralph-init",
       "category": "utility",
       "status": "merged",
